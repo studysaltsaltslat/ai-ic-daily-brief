@@ -73,6 +73,29 @@ def parse_entry_time(entry: Any) -> datetime | None:
     return None
 
 
+DEAL_NOISE_PATTERNS = (
+    "slashes $",
+    "save $",
+    "% off",
+    "best buy",
+    "amazon deal",
+    "lowest price",
+    "buying guide",
+    "price drop",
+    "all-time low",
+    "black friday",
+    "cyber monday",
+    "gaming laptop",
+    "deals:",
+    "on sale for",
+)
+
+
+def is_shopping_noise(title: str) -> bool:
+    low = title.lower()
+    return any(p in low for p in DEAL_NOISE_PATTERNS)
+
+
 def fetch_category_items(feeds: list[dict[str, str]], lookback_hours: int = 48) -> list[dict[str, Any]]:
     now_utc = datetime.now(timezone.utc)
     all_items: list[dict[str, Any]] = []
@@ -94,6 +117,8 @@ def fetch_category_items(feeds: list[dict[str, str]], lookback_hours: int = 48) 
             title = clean_text(getattr(entry, "title", ""), max_len=180)
             link = getattr(entry, "link", "").strip()
             if not title or not link:
+                continue
+            if is_shopping_noise(title):
                 continue
             title_key = title.lower()
             if title_key in seen_titles:
@@ -254,8 +279,8 @@ def select_top_articles(
         "请从候选新闻中选出最值得深度剖析的 **3 条 AI** 和 **2 条 IC/芯片** 新闻。\n"
         "选题原则：\n"
         "1. 优先选：底层算法/架构突破、头部实验室重要发布、AI 工程/产业拐点、芯片微架构/先进制程/封装(CoWoS/HBM/2nm)/EDA/AI 算力芯片/半导体供应链关键变化。\n"
-        "2. 坚决剔除：消费级显卡打折导购、游戏帧率小测、无实质进展的公关口水战或纯八卦。\n"
-        "3. 尽量覆盖不同子方向，避免主题高度雷同。\n"
+        "2. 坚决剔除：消费级电脑/显卡打折导购、游戏本降价、游戏帧率小测、无实质进展的公关口水战或纯八卦。\n"
+        "3. 同一事件绝对不能重复入选（例如不要用两条不同媒体的报道讲同一件事），尽量覆盖不同子方向。\n"
         '严格只返回 JSON，格式如：{"ai": [0, 3, 7], "ic": [1, 4]}，数字为对应列表的下标。'
     )
     user_p = (
@@ -427,6 +452,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="AI + IC 每日深度大白话简报生成器")
     parser.add_argument("--dry-run", action="store_true", help="只抓取并生成深度简报，不发送推送")
     parser.add_argument("--test-push", action="store_true", help="只发一条测试消息验证推送连通性")
+    parser.add_argument("--skip-last", action="store_true", help="跳过上次 last_brief.md 里已经发过的文章，换一批新内容")
     args = parser.parse_args()
 
     load_local_env(ENV_PATH)
@@ -441,10 +467,17 @@ def main() -> None:
         dispatch_notifications(f"AI & IC 深度早报 · 测试成功 ({today_str})", test_msg)
         return
 
+    skip_urls: set[str] = set()
+    if args.skip_last and LAST_BRIEF_PATH.exists():
+        prev_text = LAST_BRIEF_PATH.read_text(encoding="utf-8")
+        skip_urls = set(re.findall(r"https?://[^\s)\]]+", prev_text))
+        print(f"[去重] 将跳过上一期已推送的 {len(skip_urls)} 篇链接", flush=True)
+
+    lookback = 120 if args.skip_last else 48
     feeds_cfg = json.loads(FEEDS_PATH.read_text(encoding="utf-8"))
     print("== 阶段 1/3：抓取 AI & IC 一手 RSS 信源 ==", flush=True)
-    ai_items = fetch_category_items(feeds_cfg.get("ai", []))
-    ic_items = fetch_category_items(feeds_cfg.get("ic", []))
+    ai_items = [x for x in fetch_category_items(feeds_cfg.get("ai", []), lookback_hours=lookback) if x["link"] not in skip_urls]
+    ic_items = [x for x in fetch_category_items(feeds_cfg.get("ic", []), lookback_hours=lookback) if x["link"] not in skip_urls]
     if not ai_items and not ic_items:
         raise RuntimeError("所有 RSS 信源均未获取到内容，请检查网络或 feeds.json。")
 
