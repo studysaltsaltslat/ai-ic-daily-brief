@@ -1,0 +1,54 @@
+{
+  "ai": [
+    {
+      "name": "OpenAI News",
+      "url": "https://openai.com/news/rss.xml"
+    },
+    {
+      "name": "Hugging Face Blog",
+      "url": "https://huggingface.co/blog/feed.xml"
+    },
+    {
+      "name": "MIT Technology Review AI",
+      "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed"
+    },
+    {
+      "name": "TechCrunch AI",
+      "url": "https://techcrunch.com/category/artificial-intelligence/feed/"
+    },
+    {
+      "name": "Ars Technica",
+      "url": "https://feeds.arstechnica.com/arstechnica/technology-lab"
+    },
+    {
+      "name": "Hacker News AI (Hot)",
+      "url": "https://hnrss.org/newest?q=AI+OR+LLM&points=100"
+    }
+  ],
+  "ic": [
+    {
+      "name": "Semiconductor Engineering",
+      "url": "https://semiengineering.com/feed/"
+    },
+    {
+      "name": "EE Times",
+      "url": "https://www.eetimes.com/feed/"
+    },
+    {
+      "name": "Chips and Cheese",
+      "url": "https://chipsandcheese.com/feed/"
+    },
+    {
+      "name": "ServeTheHome",
+      "url": "https://www.servethehome.com/feed/"
+    },
+    {
+      "name": "Tom's Hardware",
+      "url": "https://www.tomshardware.com/feeds/all"
+    },
+    {
+      "name": "Hacker News Chips (Hot)",
+      "url": "https://hnrss.org/newest?q=semiconductor+OR+TSMC+OR+NVIDIA+OR+RISC-V+OR+chip&points=80"
+    }
+  ]
+}
