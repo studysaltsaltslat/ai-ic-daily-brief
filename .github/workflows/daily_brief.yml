@@ -2,8 +2,8 @@ name: AI & IC Daily Brief
 
 on:
   schedule:
-    # UTC 00:00 = 北京时间每天早上 08:00
-    - cron: '0 0 * * *'
+    # UTC 23:47 = 北京时间每天早上 07:47（避开 UTC 00:00 全球整点拥堵，保证 8 点前稳稳触发）
+    - cron: '47 23 * * *'
   # 支持在 GitHub 网页上随时点击 "Run workflow" 手动立刻试跑
   workflow_dispatch:
 
